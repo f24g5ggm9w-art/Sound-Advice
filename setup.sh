@@ -2,6 +2,12 @@
 # AudioScope one-time environment setup
 set -e
 
+if ! command -v python3.10 >/dev/null 2>&1; then
+  echo "Error: python3.10 is required but not found."
+  echo "Install it with: brew install python@3.10"
+  exit 1
+fi
+
 PROJECT_ROOT="$(cd "$(dirname "$0")" && pwd)"
 
 echo "==> Creating Python virtual environment at engine/.venv ..."
