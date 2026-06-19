@@ -66,8 +66,16 @@ Top to bottom:
 
 ### Bottom Bar
 - Analysis time elapsed
-- **Export Report** button — saves PDF of full analysis
+- **Export Report** button — saves PDF of full analysis; PDF is structured so Claude can extract data if uploaded
 - **Copy Fix Plan** button — copies step-by-step instructions to clipboard
+- **Copy for Claude** button — copies a rich markdown summary of the full analysis (file info, voice map, all detected issues, fix plan with settings) formatted for pasting directly into a Claude conversation. Intended to be used alongside uploading the audio file to Claude so Claude can both read the analysis and hear the track.
+- **Open in Claude** button — launches claude.ai in the default browser with the report pre-loaded as context via URL or clipboard injection; user then drags the audio file into the conversation manually
+
+### Claude Workflow (intended use)
+1. Drop audio file into AudioScope → analysis runs
+2. Click **Copy for Claude**
+3. Open claude.ai, start a new conversation, paste the report, drag in the audio file
+4. Claude now has the full technical analysis AND can hear the track — discuss, refine, ask questions
 
 ---
 
