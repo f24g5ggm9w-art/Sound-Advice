@@ -116,6 +116,10 @@ struct FixPlanResult: Decodable {
     let steps: [FixStep]
 }
 
+struct WaveformResult: Decodable {
+    let envelope: [Double]
+}
+
 class AnalysisState: ObservableObject {
     @Published var fileInfo: FileInfo?
     @Published var pitch: PitchResult?
@@ -128,11 +132,12 @@ class AnalysisState: ObservableObject {
     @Published var statusMessage: String = "Drop an audio file to begin"
     @Published var isAnalyzing: Bool = false
     @Published var errorMessage: String?
+    @Published var waveform: WaveformResult?
 
     func reset() {
         fileInfo = nil; pitch = nil; dynamics = nil; frequency = nil
         voice = nil; readiness = nil; fixPlan = []; reportMarkdown = ""
         statusMessage = "Drop an audio file to begin"
-        isAnalyzing = false; errorMessage = nil
+        isAnalyzing = false; errorMessage = nil; waveform = nil
     }
 }

@@ -4,7 +4,7 @@ import os
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
-from engine.audio import load_audio, AudioLoadError
+from engine.audio import load_audio, AudioLoadError, compute_waveform_envelope
 from engine.pitch import analyze_pitch
 from engine.dynamics import analyze_dynamics
 from engine.frequency import analyze_frequency
@@ -39,6 +39,10 @@ def main():
         "channels": audio["channels"],
     }
     emit("file_info", file_info)
+
+    emit("status", {"message": "Computing waveform envelope..."})
+    waveform_envelope = compute_waveform_envelope(audio)
+    emit("waveform", {"envelope": waveform_envelope})
 
     emit("status", {"message": "Analyzing pitch and timing..."})
     pitch = analyze_pitch(audio)

@@ -20,10 +20,21 @@ struct WaveformView: View {
                         ctx.fill(Path(rect), with: .color(Color.red.opacity(0.15)))
                     }
 
-                    var path = Path()
-                    path.move(to: CGPoint(x: 0, y: size.height / 2))
-                    path.addLine(to: CGPoint(x: size.width, y: size.height / 2))
-                    ctx.stroke(path, with: .color(.blue.opacity(0.6)), lineWidth: 1)
+                    if let envelope = state.waveform?.envelope, !envelope.isEmpty {
+                        let midY = size.height / 2
+                        let barWidth = size.width / CGFloat(envelope.count)
+                        for (i, value) in envelope.enumerated() {
+                            let barHeight = CGFloat(value) * (size.height * 0.9)
+                            let x = CGFloat(i) * barWidth
+                            let rect = CGRect(x: x, y: midY - barHeight / 2, width: max(barWidth - 1, 1), height: max(barHeight, 1))
+                            ctx.fill(Path(rect), with: .color(.blue.opacity(0.7)))
+                        }
+                    } else {
+                        var path = Path()
+                        path.move(to: CGPoint(x: 0, y: size.height / 2))
+                        path.addLine(to: CGPoint(x: size.width, y: size.height / 2))
+                        ctx.stroke(path, with: .color(.blue.opacity(0.6)), lineWidth: 1)
+                    }
                 }
                 .frame(height: 60)
                 .cornerRadius(4)

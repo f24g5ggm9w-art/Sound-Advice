@@ -89,6 +89,12 @@ struct Sound_AdviceApp: App {
             } catch {
                 print("[Decode Error] voice: \(error)")
             }
+        case "waveform":
+            do {
+                analysisState.waveform = try decoder.decode(WaveformResult.self, from: data)
+            } catch {
+                print("[Decode Error] waveform: \(error)")
+            }
         case "readiness":
             do {
                 analysisState.readiness = try decoder.decode(ReadinessResult.self, from: data)
