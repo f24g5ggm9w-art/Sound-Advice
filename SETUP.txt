@@ -1,0 +1,102 @@
+SOUND ADVICE — SETUP INSTRUCTIONS
+===================================
+
+This guide assumes no coding experience. Follow the steps in order.
+Each step tells you exactly what to click or type.
+
+
+STEP 1 — Install Xcode
+-----------------------
+1. Open the App Store on your Mac.
+2. Search for "Xcode" and install it (it's free, but large — may take a while).
+3. Open Xcode once after installing and let it finish any additional setup it asks for.
+
+
+STEP 2 — Download this project
+-------------------------------
+1. On the GitHub page for this project, click the green "Code" button.
+2. Click "Download ZIP".
+3. Find the downloaded ZIP file (usually in your Downloads folder) and double-click it to unzip.
+4. Move the unzipped folder somewhere permanent, e.g. your Documents folder.
+
+
+STEP 3 — Open Terminal
+-----------------------
+1. Press Cmd+Space to open Spotlight search.
+2. Type "Terminal" and press Enter.
+3. A window with text will open. This is normal — you'll type a few commands here.
+
+
+STEP 4 — Install Python 3.10
+------------------------------
+Copy and paste this line into Terminal, then press Enter:
+
+    brew install python@3.10
+
+If you see "command not found: brew", first install Homebrew (a tool installer for Mac) by
+pasting this line, pressing Enter, and following any on-screen instructions:
+
+    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+
+Then try the "brew install python@3.10" line again.
+
+
+STEP 5 — Run the setup script
+-------------------------------
+1. In Terminal, type "cd " (with a space after it, no quotes).
+2. Drag the project folder (from Step 2) into the Terminal window — this fills in the folder path automatically.
+3. Press Enter.
+4. Now type:
+
+    bash setup.sh
+
+5. Press Enter and wait. This installs everything the analysis engine needs. It may take
+   a few minutes the first time.
+
+
+STEP 6 — Open the app in Xcode
+--------------------------------
+1. In Finder, go to the project folder.
+2. Open the "SoundAdviceApp" folder, then double-click "Sound Advice.xcodeproj".
+3. Xcode will open. Wait for it to finish loading (a progress bar may appear at the top).
+4. Press Cmd+R, or click the triangular Play button in the top-left corner.
+5. After a moment, a dark window titled "Sound Advice" should appear.
+
+
+STEP 7 — Set up voice detection (one-time, optional but recommended)
+-----------------------------------------------------------------------
+This step lets the app detect multiple voices on a track. You can skip it — everything
+else still works — but voice detection will be unavailable until you do this.
+
+1. Go to https://huggingface.co/join and create a free account.
+2. Go to https://huggingface.co/pyannote/speaker-diarization-3.1 and click
+   "Agree and access repository".
+3. Go to https://huggingface.co/pyannote/segmentation-3.0 and click
+   "Agree and access repository" there too (yes, both pages — the app needs both).
+4. Go to https://huggingface.co/settings/tokens, click "New token", give it any name,
+   choose "Read" access, and click "Create".
+5. Copy the token it shows you (it starts with "hf_").
+6. In the Sound Advice app, click the "Sound Advice" menu at the top of your screen,
+   then click "Settings..." (or press Cmd+,).
+7. Paste your token into the field and close the Settings window.
+
+
+STEP 8 — Use the app
+----------------------
+1. Drag any audio file (WAV, AIFF, MP3, AAC, or FLAC) onto the Sound Advice window.
+2. Wait — analysis takes anywhere from a few seconds to about 30 seconds depending on
+   the file and whether voice detection is running.
+3. You'll see a waveform, frequency display, and a readiness score, plus a step-by-step
+   fix plan on the right side of the window.
+4. Use the buttons at the bottom of the window to export a report, copy the fix plan,
+   or copy a summary formatted for pasting into a Claude conversation.
+
+
+TROUBLESHOOTING
+-----------------
+- If Xcode shows red error text and won't run: try Product menu → Clean Build Folder,
+  then press Cmd+R again.
+- If dropping a file does nothing: open Xcode's bottom console panel (View → Debug Area →
+  Show Debug Area) and check for error text after dropping a file again.
+- If voice detection seems stuck: it can take up to 30-60 seconds the very first time,
+  since it downloads a model file. After that it's much faster.

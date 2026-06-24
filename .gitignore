@@ -6,3 +6,15 @@ __pycache__/
 .pytest_cache/
 *.egg-info/
 .mypy_cache/
+
+# Xcode user-specific state — not project code, never commit
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+
+# Build products
+SoundAdviceApp/build/
+DerivedData/
+
+# Brainstorming session scratch files (mockups, not app code)
+.superpowers/
