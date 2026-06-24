@@ -4,6 +4,7 @@ class EngineRunner {
     private let pythonPath: String
     private let mainScriptPath: String
     private var process: Process?
+    private var outputPipe: Pipe?
 
     init() {
         // In development: use the venv Python and project engine/main.py
@@ -34,7 +35,9 @@ class EngineRunner {
 
         let pipe = Pipe()
         p.standardOutput = pipe
-        p.standardError = Pipe() // suppress Python stderr
+        p.standardError = FileHandle.nullDevice
+
+        self.outputPipe = pipe
 
         pipe.fileHandleForReading.readabilityHandler = { handle in
             let data = handle.availableData
@@ -50,6 +53,7 @@ class EngineRunner {
         }
 
         p.terminationHandler = { _ in
+            self.outputPipe?.fileHandleForReading.readabilityHandler = nil
             DispatchQueue.main.async { onComplete() }
         }
 
@@ -62,7 +66,9 @@ class EngineRunner {
     }
 
     func stop() {
+        outputPipe?.fileHandleForReading.readabilityHandler = nil
         process?.terminate()
         process = nil
+        outputPipe = nil
     }
 }
