@@ -30,6 +30,10 @@ struct Sound_AdviceApp: App {
                 .frame(minWidth: 960, minHeight: 640)
         }
         .windowStyle(.hiddenTitleBar)
+
+        Settings {
+            SettingsView()
+        }
     }
 
     private func runAnalysis(url: URL) {
