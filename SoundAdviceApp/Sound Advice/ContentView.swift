@@ -48,7 +48,20 @@ struct DropZoneView: View {
 }
 
 struct LeftPanelView: View {
-    var body: some View { Text("Left Panel — Task 14") }
+    @EnvironmentObject var state: AnalysisState
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 12) {
+                FileInfoView()
+                WaveformView()
+                SpectrogramView()
+                VoiceMapView()
+                StatsRowView()
+            }
+            .padding(16)
+        }
+    }
 }
 
 struct RightPanelView: View {
