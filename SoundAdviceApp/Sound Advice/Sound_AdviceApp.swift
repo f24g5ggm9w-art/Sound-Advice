@@ -60,20 +60,47 @@ struct Sound_AdviceApp: App {
         let decoder = JSONDecoder()
         switch event {
         case "file_info":
-            analysisState.fileInfo = try? decoder.decode(FileInfo.self, from: data)
+            do {
+                analysisState.fileInfo = try decoder.decode(FileInfo.self, from: data)
+            } catch {
+                print("[Decode Error] file_info: \(error)")
+            }
         case "pitch":
-            analysisState.pitch = try? decoder.decode(PitchResult.self, from: data)
+            do {
+                analysisState.pitch = try decoder.decode(PitchResult.self, from: data)
+            } catch {
+                print("[Decode Error] pitch: \(error)")
+            }
         case "dynamics":
-            analysisState.dynamics = try? decoder.decode(DynamicsResult.self, from: data)
+            do {
+                analysisState.dynamics = try decoder.decode(DynamicsResult.self, from: data)
+            } catch {
+                print("[Decode Error] dynamics: \(error)")
+            }
         case "frequency":
-            analysisState.frequency = try? decoder.decode(FrequencyResult.self, from: data)
+            do {
+                analysisState.frequency = try decoder.decode(FrequencyResult.self, from: data)
+            } catch {
+                print("[Decode Error] frequency: \(error)")
+            }
         case "voice":
-            analysisState.voice = try? decoder.decode(VoiceResult.self, from: data)
+            do {
+                analysisState.voice = try decoder.decode(VoiceResult.self, from: data)
+            } catch {
+                print("[Decode Error] voice: \(error)")
+            }
         case "readiness":
-            analysisState.readiness = try? decoder.decode(ReadinessResult.self, from: data)
+            do {
+                analysisState.readiness = try decoder.decode(ReadinessResult.self, from: data)
+            } catch {
+                print("[Decode Error] readiness: \(error)")
+            }
         case "fix_plan":
-            if let result = try? decoder.decode(FixPlanResult.self, from: data) {
+            do {
+                let result = try decoder.decode(FixPlanResult.self, from: data)
                 analysisState.fixPlan = result.steps
+            } catch {
+                print("[Decode Error] fix_plan: \(error)")
             }
         case "report_markdown":
             struct MarkdownPayload: Decodable { let content: String }

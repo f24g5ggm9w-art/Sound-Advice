@@ -5,6 +5,7 @@ class EngineRunner {
     private let mainScriptPath: String
     private var process: Process?
     private var outputPipe: Pipe?
+    private var lineBuffer: Data = Data()
 
     init() {
         // In development: use the venv Python and project engine/main.py
@@ -38,15 +39,27 @@ class EngineRunner {
         p.standardError = FileHandle.nullDevice
 
         self.outputPipe = pipe
+        self.lineBuffer = Data()
 
-        pipe.fileHandleForReading.readabilityHandler = { handle in
+        let newlineByte: UInt8 = 0x0A // "\n"
+
+        pipe.fileHandleForReading.readabilityHandler = { [weak self] handle in
+            guard let self = self else { return }
             let data = handle.availableData
             guard !data.isEmpty else { return }
-            let lines = String(data: data, encoding: .utf8)?
-                .components(separatedBy: "\n") ?? []
-            for line in lines where !line.isEmpty {
-                guard let lineData = line.data(using: .utf8),
-                      let json = try? JSONSerialization.jsonObject(with: lineData) as? [String: Any],
+
+            // Stdout can deliver large JSON lines (e.g. the frequency/spectrogram
+            // event) across multiple chunks. Accumulate into a buffer and only
+            // process complete lines (split on "\n"), carrying any partial
+            // trailing line over to the next read.
+            self.lineBuffer.append(data)
+
+            while let newlineIndex = self.lineBuffer.firstIndex(of: newlineByte) {
+                let lineData = self.lineBuffer.subdata(in: self.lineBuffer.startIndex..<newlineIndex)
+                self.lineBuffer.removeSubrange(self.lineBuffer.startIndex...newlineIndex)
+
+                guard !lineData.isEmpty else { continue }
+                guard let json = try? JSONSerialization.jsonObject(with: lineData) as? [String: Any],
                       let event = json["event"] as? String else { continue }
                 DispatchQueue.main.async { onEvent(event, lineData) }
             }
