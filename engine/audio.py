@@ -41,7 +41,7 @@ def load_audio(path: str) -> dict:
         raise AudioLoadError(f"Could not load {path}: {e}")
 
 
-def compute_waveform_envelope(audio: dict, num_buckets: int = 300) -> list:
+def compute_waveform_envelope(audio: dict, num_buckets: int = 150) -> list:
     """
     Compute a downsampled amplitude envelope of the audio for waveform display.
 

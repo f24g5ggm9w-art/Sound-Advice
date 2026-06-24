@@ -14,7 +14,7 @@ def test_envelope_values_normalized_0_to_1():
 def test_envelope_default_bucket_count():
     audio = load_audio("tests/fixtures/single_voice.wav")
     envelope = compute_waveform_envelope(audio)
-    assert len(envelope) == 300  # default
+    assert len(envelope) == 150  # default
 
 def test_envelope_silence_is_near_zero():
     # dual_voice.wav fixture is a constant-amplitude sine mix, not useful for silence testing.
