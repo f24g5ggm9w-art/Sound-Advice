@@ -5,3 +5,7 @@ essentia==2.1b6.dev1110
 numpy==1.26.4
 soundfile==0.12.1
 pytest==8.2.2
+torch==2.2.2
+torchaudio==2.2.2
+huggingface_hub==0.25.2
+matplotlib==3.10.9
