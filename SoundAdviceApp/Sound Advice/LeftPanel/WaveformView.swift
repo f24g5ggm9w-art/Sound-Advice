@@ -8,7 +8,7 @@ struct WaveformView: View {
             Label("WAVEFORM", systemImage: "waveform")
                 .font(.caption).fontWeight(.bold).foregroundColor(.secondary)
 
-            if let voice = state.voice, let duration = state.fileInfo?.duration {
+            if let voice = state.voice, let duration = state.fileInfo?.duration, duration > 0 {
                 Canvas { ctx, size in
                     ctx.fill(Path(CGRect(origin: .zero, size: size)),
                              with: .color(Color(white: 0.1)))

@@ -10,7 +10,7 @@ struct VoiceMapView: View {
             Label("VOICE ACTIVITY MAP", systemImage: "person.2.fill")
                 .font(.caption).fontWeight(.bold).foregroundColor(.secondary)
 
-            if let voice = state.voice, let duration = state.fileInfo?.duration {
+            if let voice = state.voice, let duration = state.fileInfo?.duration, duration > 0 {
                 let speakers = Array(Set(voice.segments.map(\.voice_id))).sorted()
                 ForEach(Array(speakers.enumerated()), id: \.offset) { idx, speaker in
                     HStack(spacing: 8) {
