@@ -65,7 +65,18 @@ struct LeftPanelView: View {
 }
 
 struct RightPanelView: View {
-    var body: some View { Text("Right Panel — Task 15") }
+    @EnvironmentObject var state: AnalysisState
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 12) {
+                ReadinessView()
+                IssuesView()
+                FixPlanView()
+            }
+            .padding(16)
+        }
+    }
 }
 
 struct BottomBarView: View {
