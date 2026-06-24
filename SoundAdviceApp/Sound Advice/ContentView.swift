@@ -8,17 +8,53 @@
 import SwiftUI
 
 struct ContentView: View {
+    @EnvironmentObject var state: AnalysisState
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        VStack(spacing: 0) {
+            if state.fileInfo == nil && !state.isAnalyzing {
+                DropZoneView()
+            } else {
+                HSplitView {
+                    LeftPanelView()
+                        .frame(minWidth: 460)
+                    RightPanelView()
+                        .frame(minWidth: 460)
+                }
+                BottomBarView()
+                    .frame(height: 44)
+            }
         }
-        .padding()
+        .background(Color(red: 0.1, green: 0.1, blue: 0.18))
+        .preferredColorScheme(.dark)
     }
 }
 
-#Preview {
-    ContentView()
+struct DropZoneView: View {
+    var body: some View {
+        VStack(spacing: 16) {
+            Image(systemName: "waveform.and.mic")
+                .font(.system(size: 64))
+                .foregroundColor(.secondary)
+            Text("Drop an audio file to analyze")
+                .font(.title2)
+                .foregroundColor(.secondary)
+            Text("WAV · AIFF · MP3 · AAC · FLAC")
+                .font(.caption)
+                .foregroundColor(.secondary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+struct LeftPanelView: View {
+    var body: some View { Text("Left Panel — Task 14") }
+}
+
+struct RightPanelView: View {
+    var body: some View { Text("Right Panel — Task 15") }
+}
+
+struct BottomBarView: View {
+    var body: some View { Text("Bottom Bar — Task 16") }
 }

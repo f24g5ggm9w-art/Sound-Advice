@@ -1,4 +1,5 @@
 import Foundation
+import Combine
 
 struct EngineEvent: Decodable {
     let event: String
