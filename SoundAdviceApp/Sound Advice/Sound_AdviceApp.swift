@@ -20,6 +20,7 @@ struct Sound_AdviceApp: App {
                     providers.first?.loadItem(forTypeIdentifier: "public.file-url") { item, _ in
                         guard let data = item as? Data,
                               let url = URL(dataRepresentation: data, relativeTo: nil) else { return }
+                        print("[Drop] Received file: \(url.path)")
                         DispatchQueue.main.async {
                             self.runAnalysis(url: url)
                         }

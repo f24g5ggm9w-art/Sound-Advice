@@ -60,8 +60,11 @@ class EngineRunner {
         do {
             try p.run()
             self.process = p
+            print("[EngineRunner] Process started successfully: \(p.processIdentifier)")
         } catch {
-            onError("Failed to start Python engine: \(error.localizedDescription)")
+            let nsError = error as NSError
+            print("[EngineRunner] Failed to start process. domain=\(nsError.domain) code=\(nsError.code) description=\(error.localizedDescription)")
+            onError("Failed to start Python engine: \(error.localizedDescription) [domain=\(nsError.domain), code=\(nsError.code)]")
         }
     }
 
