@@ -10,6 +10,8 @@ Drop in an audio file and Sound Advice will:
 - Generate a **step-by-step fix plan** — which tool to use, exact settings, and why it matters
 - Let you copy a full report formatted for pasting into a Claude conversation, so you can discuss the analysis alongside the actual audio file
 
+It also has a **Sync Two Tracks** mode: time-align a target recording onto a reference recording (e.g. a guide vocal that's drifted from its backing track) using [SyncToolbox](https://github.com/groupmm/synctoolbox)'s chroma/DTW alignment, rendered with libtsm. Works even when the target has different lyrics over the same melody, since it matches on pitch, not words.
+
 ## Requirements
 
 - macOS (built and tested on Apple Silicon)
@@ -44,6 +46,7 @@ SoundAdviceApp/      Xcode project — SwiftUI frontend
     LeftPanel/       Waveform, spectrogram, voice map, stats views
     RightPanel/      Readiness score, issues, fix plan views
     Export/          PDF export, clipboard/Claude integration
+    Sync/            Sync Two Tracks UI (drift chart, drop zones)
     SettingsView.swift   Hugging Face token entry
 ```
 
@@ -58,4 +61,4 @@ The SwiftUI app spawns the Python engine as a subprocess and streams its output 
 
 ## License
 
-Personal project, not currently licensed for redistribution.
+MIT — see [LICENSE](LICENSE).
