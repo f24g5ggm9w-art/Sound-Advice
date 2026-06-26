@@ -1,0 +1,11 @@
+# Dependencies for the track-sync feature (engine/sync.py, engine/sync_main.py).
+#
+# Installed into a SEPARATE virtual environment (engine/.venv-sync) on purpose:
+# synctoolbox 1.4.2 requires numpy>=2.0,<2.5, scipy>=1.15,<2.0, and
+# soundfile>=0.13,<1.0, all of which conflict with the analysis engine's pins
+# in requirements.txt (numpy==1.26.4, scipy==1.13.1, soundfile==0.12.1, plus
+# librosa==0.10.2 vs synctoolbox's librosa>=0.11,<1.0 requirement). Keeping
+# the two feature sets in separate venvs avoids forcing the whole engine onto
+# a newer/untested numpy 2.x stack just for this one feature.
+synctoolbox==1.4.2
+libtsm
