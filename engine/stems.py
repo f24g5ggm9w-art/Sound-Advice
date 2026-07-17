@@ -1,6 +1,6 @@
 """
 Stems-to-MIDI pipeline.
-Separates audio into stems with Demucs (htdemucs_ft), then converts
+Separates audio into stems with Demucs (htdemucs_ft via CLI), then converts
 each stem to MIDI with Basic Pitch (Spotify, Apache 2.0).
 
 Both libraries must be installed in the .venv-stems virtual environment:
@@ -8,6 +8,7 @@ Both libraries must be installed in the .venv-stems virtual environment:
 """
 import json
 import pathlib
+import subprocess
 import sys
 
 
@@ -36,19 +37,12 @@ def run_stems(input_path: str, output_dir: str | None = None) -> dict:
                     "name":      "vocals",
                     "wav_path":  "/abs/path/song_vocals.wav",
                     "midi_path": "/abs/path/song_vocals.mid",
-                    "midi_note": null          # or a warning string
+                    "midi_note": null
                 },
                 ...
             ]
         }
     """
-    import torch
-    import torchaudio
-    from demucs.pretrained import get_model
-    from demucs.apply import apply_model
-    from basic_pitch.inference import predict as bp_predict
-    from basic_pitch import ICASSP_2022_MODEL_PATH
-
     input_path = pathlib.Path(input_path).expanduser().resolve()
     if not input_path.exists():
         raise FileNotFoundError(f"Input file not found: {input_path}")
@@ -60,58 +54,75 @@ def run_stems(input_path: str, output_dir: str | None = None) -> dict:
         out_dir = pathlib.Path(output_dir).expanduser().resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # Device: prefer Apple Silicon MPS, fall back to CPU
-    if torch.backends.mps.is_available():
-        device = torch.device("mps")
-        _status("Apple Silicon MPS detected — separation will be fast (~2-3 min).")
-    else:
-        device = torch.device("cpu")
-        _status("Using CPU (no MPS). Separation may take 8-12 min for a 4-min song.")
+    # ── Step 1: Demucs separation via CLI ─────────────────────────────────
+    # Demucs CLI writes to: <out_dir>/htdemucs_ft/<song_stem>/{vocals,drums,bass,other}.wav
+    _status("Loading Demucs model (first run downloads ~200 MB — hang tight)…")
 
-    # Load Demucs model
-    _status("Loading Demucs htdemucs_ft model (first run downloads ~200 MB)…")
-    model = get_model("htdemucs_ft")
-    model.to(device)
-    model.eval()
+    cmd = [
+        sys.executable, "-m", "demucs",
+        "--name", "htdemucs_ft",
+        "--out", str(out_dir),
+        "--device", "cpu",   # MPS crashes when spawned from a GUI app subprocess
+        str(input_path),
+    ]
 
-    # Load audio — torchaudio returns (channels, samples)
-    _status(f"Loading audio: {input_path.name}")
-    wav, sr = torchaudio.load(str(input_path))
+    proc = subprocess.Popen(
+        cmd,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+    )
 
-    # Demucs expects stereo; duplicate mono channel if needed
-    if wav.shape[0] == 1:
-        wav = wav.repeat(2, 1)
-    elif wav.shape[0] > 2:
-        wav = wav[:2]          # keep only first two channels
+    # Stream Demucs progress lines as status messages
+    last_pct = -1
+    for line in proc.stdout:
+        line = line.strip()
+        if not line:
+            continue
+        # Demucs prints lines like "  0%|..." or "Separated track ..."
+        if "%" in line:
+            try:
+                pct = int(line.split("%")[0].strip().split()[-1])
+                if pct != last_pct:
+                    _status(f"Separating stems… {pct}%")
+                    last_pct = pct
+            except (ValueError, IndexError):
+                pass
+        elif line:
+            _status(line)
 
-    # Resample to model sample rate if needed
-    if sr != model.samplerate:
-        _status(f"Resampling {sr} Hz → {model.samplerate} Hz…")
-        wav = torchaudio.functional.resample(wav, sr, model.samplerate)
-        sr = model.samplerate
+    proc.wait()
+    if proc.returncode != 0:
+        raise RuntimeError(f"Demucs exited with code {proc.returncode}. Check that the input file is a valid audio file.")
 
-    # Demucs expects shape (batch, channels, samples)
-    wav_batch = wav.unsqueeze(0).to(device)
+    # Demucs puts stems here:
+    demucs_song_dir = out_dir / "htdemucs_ft" / input_path.stem
+    if not demucs_song_dir.exists():
+        raise RuntimeError(f"Demucs output folder not found: {demucs_song_dir}")
 
-    _status("Separating stems — this is the slow step, hang tight…")
-    with torch.no_grad():
-        sources = apply_model(model, wav_batch, device=device, progress=False)
-    # sources shape: (batch=1, num_sources, channels, samples)
-    sources = sources.squeeze(0).cpu()   # (num_sources, channels, samples)
+    stem_names = ["drums", "bass", "other", "vocals"]
 
-    stem_names = model.sources  # ['drums', 'bass', 'other', 'vocals']
+    # ── Step 2: Basic Pitch MIDI conversion ───────────────────────────────
+    from basic_pitch.inference import predict as bp_predict
+    from basic_pitch import ICASSP_2022_MODEL_PATH
+
     stems_out = []
 
-    for i, name in enumerate(stem_names):
-        stem_audio = sources[i]          # (channels, samples)
-        wav_path   = out_dir / f"{input_path.stem}_{name}.wav"
-        midi_path  = out_dir / f"{input_path.stem}_{name}.mid"
+    for name in stem_names:
+        wav_path  = demucs_song_dir / f"{name}.wav"
+        midi_path = out_dir / f"{input_path.stem}_{name}.mid"
 
-        # Save stem WAV
-        torchaudio.save(str(wav_path), stem_audio, sample_rate=sr)
-        _status(f"Saved {name}.wav — converting to MIDI…")
+        if not wav_path.exists():
+            stems_out.append({
+                "name":      name,
+                "wav_path":  str(wav_path),
+                "midi_path": None,
+                "midi_note": "Stem WAV not found — Demucs may have used a different output layout.",
+            })
+            continue
 
-        # Basic Pitch MIDI conversion
+        _status(f"Converting {name} stem to MIDI…")
+
         midi_note = None
         try:
             _, midi_data, _ = bp_predict(str(wav_path), ICASSP_2022_MODEL_PATH)

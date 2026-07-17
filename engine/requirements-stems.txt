@@ -5,5 +5,8 @@
 # Meta AI Research — state-of-the-art source separation (MIT)
 demucs
 
+# Required by stems.py (not auto-installed by demucs 4.x)
+torchaudio
+
 # Spotify — polyphonic audio-to-MIDI, ONNX/TFLite bundled (Apache 2.0)
 basic-pitch
