@@ -1,0 +1,9 @@
+# Stems-to-MIDI feature dependencies
+# Install into engine/.venv-stems (see setup.sh)
+# Both are MIT / Apache 2.0 licensed — fully open-source.
+
+# Meta AI Research — state-of-the-art source separation (MIT)
+demucs
+
+# Spotify — polyphonic audio-to-MIDI, ONNX/TFLite bundled (Apache 2.0)
+basic-pitch

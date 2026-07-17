@@ -33,6 +33,22 @@ pip install --upgrade pip
 pip install -r "$PROJECT_ROOT/engine/requirements-sync.txt"
 deactivate
 
+echo "==> Creating Python virtual environment at engine/.venv-stems (stems-to-MIDI feature) ..."
+python3.10 -m venv "$PROJECT_ROOT/engine/.venv-stems"
+
+echo "==> Installing stems-to-MIDI dependencies ..."
+echo "    (separate environment on purpose — Demucs/PyTorch conflict with the"
+echo "    analysis engine's older numpy pins, so each feature gets its own venv)"
+source "$PROJECT_ROOT/engine/.venv-stems/bin/activate"
+pip install --upgrade pip
+pip install -r "$PROJECT_ROOT/engine/requirements-stems.txt"
+deactivate
+
 echo ""
-echo "Setup complete. Activate the analysis engine venv with:"
+echo "Setup complete. Three environments created:"
+echo "  engine/.venv       — audio analysis (main.py)"
+echo "  engine/.venv-sync  — track sync (sync_main.py)"
+echo "  engine/.venv-stems — stems to MIDI (stems_main.py)"
+echo ""
+echo "Activate the analysis engine venv with:"
 echo "  source engine/.venv/bin/activate"

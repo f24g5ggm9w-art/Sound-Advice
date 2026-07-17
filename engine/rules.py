@@ -31,12 +31,14 @@ def generate_fix_plan(
     if clipping_risk:
         steps.append({
             "step": len(steps) + 1,
-            "tool": "iZotope RX / Logic Pro / Audacity",
+            "tool": "Audacity / Logic Pro",
             "action": "Normalize or limit the track to remove clipping",
             "instructions": (
-                "In iZotope RX: File → Open → Levels → Normalize → set target to -1.0 dBFS → Process.\n"
+                "In Audacity (free, open-source — https://www.audacityteam.org):\n"
+                "  Effect → Normalize → set target to -1.0 dB → OK.\n"
                 "In Logic Pro: Select region → Functions → Normalize Region Gain → -1.0 dBFS.\n"
-                "In Audacity: Effect → Normalize → set to -1 dB."
+                "CLI alternative — ffmpeg-normalize (free, https://github.com/slhck/ffmpeg-normalize):\n"
+                "  pip install ffmpeg-normalize && ffmpeg-normalize input.wav -o output.wav -t -1"
             ),
             "why": "Clipped audio introduces digital distortion that AI tools cannot distinguish from intentional content, corrupting output.",
         })
@@ -44,13 +46,16 @@ def generate_fix_plan(
     if reverb_amount > 0.5:
         steps.append({
             "step": len(steps) + 1,
-            "tool": "iZotope RX",
+            "tool": "UVR (Ultimate Vocal Remover)",
             "action": "Remove room reverb before AI processing",
             "instructions": (
-                "Open RX → De-reverb module.\n"
-                "Learn: click 'Learn' and play 2–3 seconds of the track.\n"
-                "Set Reduction to 8–12 dB. Preview and adjust until reverb tail is reduced without making the voice sound dry.\n"
-                "Process and save."
+                "Download UVR free at https://ultimatevocalremover.com\n"
+                "1. Open UVR → select the MDX-Net tab.\n"
+                "2. Choose model: 'Reverb HQ' or 'MDX23C-InstVoc HQ' for de-reverb.\n"
+                "3. Set Output: Vocals Only, drag in your file, click Start Processing.\n"
+                "4. Use the exported vocals file as your clean input.\n"
+                "Alternative: DeepFilterNet (open-source CLI, https://github.com/Rikorose/DeepFilterNet)\n"
+                "  pip install deepfilternet && deepFilter input.wav"
             ),
             "why": "Reverb causes AI pitch tools to detect ghost notes in the reverb tail, producing smeared or doubled output.",
         })
@@ -61,14 +66,18 @@ def generate_fix_plan(
         )
         steps.append({
             "step": len(steps) + 1,
-            "tool": "iZotope RX",
-            "action": "Separate voices using Music Rebalance",
+            "tool": "UVR (Ultimate Vocal Remover) or Demucs",
+            "action": "Separate voices before AI processing",
             "instructions": (
                 f"Voice overlap detected at: {overlap_times if overlap_times else 'multiple regions'}.\n\n"
-                "Open RX → Music Rebalance.\n"
-                "Set Vocals slider to +6, Everything Else to -12.\n"
-                "Process the full file. Export as Lead.wav.\n"
-                "Then reset: Vocals to -12, Everything Else to 0. Export as Harmony.wav."
+                "Option A — UVR (free GUI, https://ultimatevocalremover.com):\n"
+                "  Open UVR → VR Architecture tab → choose 'UVR-BVE-4B_SN-44100-1' or similar.\n"
+                "  Process the file twice: once to get Lead vocals, once for the backing.\n\n"
+                "Option B — Demucs (open-source CLI, MIT license):\n"
+                "  pip install demucs\n"
+                "  python -m demucs --two-stems=vocals your_file.wav\n"
+                "  Outputs: vocals.wav and no_vocals.wav in htdemucs/ subfolder.\n\n"
+                "Use the Sound Advice 'Stems to MIDI' mode for a guided version of Demucs."
             ),
             "why": "Replay and RipX process a single voice model against the entire track. Blended voices cause the model to attempt all pitches simultaneously, creating distortion.",
         })

@@ -6,6 +6,8 @@ class EngineRunner: ObservableObject {
     private let mainScriptPath: String
     private let syncPythonPath: String
     private let syncScriptPath: String
+    private let stemsPythonPath: String
+    private let stemsScriptPath: String
     private var process: Process?
     private var outputPipe: Pipe?
     private var lineBuffer: Data = Data()
@@ -29,6 +31,12 @@ class EngineRunner: ObservableObject {
             .appendingPathComponent("engine/.venv-sync/bin/python3").path
         self.syncScriptPath = projectRoot
             .appendingPathComponent("engine/sync_main.py").path
+        // The stems feature (Demucs + Basic Pitch) has its own PyTorch/numpy
+        // dependency tree, isolated from both the analysis and sync venvs.
+        self.stemsPythonPath = projectRoot
+            .appendingPathComponent("engine/.venv-stems/bin/python3").path
+        self.stemsScriptPath = projectRoot
+            .appendingPathComponent("engine/stems_main.py").path
     }
 
     func analyze(filePath: String, hfToken: String = "",
@@ -38,6 +46,15 @@ class EngineRunner: ObservableObject {
         var env = ProcessInfo.processInfo.environment
         if !hfToken.isEmpty { env["HF_TOKEN"] = hfToken }
         run(pythonPath: pythonPath, arguments: [mainScriptPath, filePath, hfToken], environment: env,
+            onEvent: onEvent, onComplete: onComplete, onError: onError)
+    }
+
+    func stems(inputPath: String,
+               onEvent: @escaping (String, Data) -> Void,
+               onComplete: @escaping () -> Void,
+               onError: @escaping (String) -> Void) {
+        run(pythonPath: stemsPythonPath, arguments: [stemsScriptPath, inputPath],
+            environment: ProcessInfo.processInfo.environment,
             onEvent: onEvent, onComplete: onComplete, onError: onError)
     }
 

@@ -11,6 +11,7 @@ import SwiftUI
 struct Sound_AdviceApp: App {
     @StateObject private var analysisState = AnalysisState()
     @StateObject private var syncState = SyncState()
+    @StateObject private var stemsState = StemsState()
     private let engineRunner = EngineRunner()
 
     var body: some Scene {
@@ -18,6 +19,7 @@ struct Sound_AdviceApp: App {
             ContentView()
                 .environmentObject(analysisState)
                 .environmentObject(syncState)
+                .environmentObject(stemsState)
                 .environmentObject(engineRunner)
                 .onDrop(of: ["public.file-url"], isTargeted: nil) { providers in
                     guard analysisState.mode == .analyze else { return false }

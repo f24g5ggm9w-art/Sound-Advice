@@ -31,6 +31,10 @@ struct ContentView: View {
                 }
             case .sync:
                 SyncView()
+            case .bandit:
+                BanditView()
+            case .stems:
+                StemsView()
             }
         }
         .background(Color(red: 0.1, green: 0.1, blue: 0.18))
@@ -48,6 +52,12 @@ struct ModeSwitcherView: View {
             }
             ModeButton(label: "Sync Two Tracks", icon: "arrow.triangle.2.circlepath", isActive: state.mode == .sync) {
                 state.mode = .sync
+            }
+            ModeButton(label: "Band-It", icon: "guitars", isActive: state.mode == .bandit) {
+                state.mode = .bandit
+            }
+            ModeButton(label: "Stems to MIDI", icon: "waveform.and.magnifyingglass", isActive: state.mode == .stems) {
+                state.mode = .stems
             }
             Spacer()
         }

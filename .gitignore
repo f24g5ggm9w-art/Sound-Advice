@@ -1,6 +1,7 @@
 # Python virtual environments (rebuilt by setup.sh, not portable)
 engine/.venv/
 engine/.venv-sync/
+engine/.venv-stems/
 
 # Python cruft
 __pycache__/
@@ -26,3 +27,4 @@ _sync_sandbox_test.py
 # Local secrets, if ever added
 .env
 *.pem
+engine/.venv-bandit/
